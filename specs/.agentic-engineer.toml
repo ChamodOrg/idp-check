@@ -1,0 +1,4 @@
+apiVersion = "agentic-engineer/v1"
+name = "idp-check"
+createdAt = "2026-12-03T05:43:17Z"
+idea = "A small team notes app. A React web app where users sign in, and a backend service that stores the notes. Two roles: Member can create notes and read their own notes; Admin can read every note. Keep it to one web app and one service."
