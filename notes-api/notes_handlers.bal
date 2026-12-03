@@ -30,9 +30,16 @@ function createNote(NoteStore store, http:RequestContext ctx, NoteInput payload)
     return saved;
 }
 
-function pageLink(int 'limit, int offset) returns string => string `/me/notes?limit=${'limit}&offset=${offset}`;
+function pageLink(string path, int 'limit, int offset) returns string => string `${path}?limit=${'limit}&offset=${offset}`;
 
-function listNotes(NoteStore store, http:RequestContext ctx, int 'limit, int offset)
+function toNoteList([Note[], int] page, string path, int pageSize, int startAt) returns NoteList {
+    int total = page[1];
+    string? next = startAt + pageSize < total ? pageLink(path, pageSize, startAt + pageSize) : ();
+    string? previous = startAt > 0 ? pageLink(path, pageSize, startAt - pageSize < 0 ? 0 : startAt - pageSize) : ();
+    return {count: total, next, previous, data: page[0]};
+}
+
+function listMyNotes(NoteStore store, http:RequestContext ctx, int 'limit, int offset)
         returns NoteList|ErrorUnauthorized|http:InternalServerError {
     GatewayCaller|http:Unauthorized caller = requireGatewayCaller(ctx);
     if caller !is GatewayCaller {
@@ -45,9 +52,18 @@ function listNotes(NoteStore store, http:RequestContext ctx, int 'limit, int off
         log:printError("listMyNotes failed", 'error = page);
         return http:INTERNAL_SERVER_ERROR;
     }
-    Note[] notes = page[0];
-    int total = page[1];
-    string? next = startAt + pageSize < total ? pageLink(pageSize, startAt + pageSize) : ();
-    string? previous = startAt > 0 ? pageLink(pageSize, startAt - pageSize < 0 ? 0 : startAt - pageSize) : ();
-    return {count: total, next, previous, data: notes};
+    return toNoteList(page, "/me/notes", pageSize, startAt);
+}
+
+// Scope notes:read-all is enforced by the gateway; no scope check and no author filter here.
+function listNotes(NoteStore store, int 'limit, int offset)
+        returns NoteList|http:InternalServerError {
+    int pageSize = 'limit < 1 ? 1 : ('limit > MAX_LIMIT ? MAX_LIMIT : 'limit);
+    int startAt = offset < 0 ? 0 : offset;
+    [Note[], int]|error page = store.listAll(pageSize, startAt);
+    if page is error {
+        log:printError("listNotes failed", 'error = page);
+        return http:INTERNAL_SERVER_ERROR;
+    }
+    return toNoteList(page, "/notes", pageSize, startAt);
 }

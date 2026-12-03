@@ -14,7 +14,7 @@ service http:InterceptableService / on ep0 {
     # NoteList (A page of the caller's notes, including notes just created)
     # ErrorUnauthorized (Not signed in or not permitted)
     resource function get me/notes(http:RequestContext ctx, int 'limit = 20, int offset = 0) returns NoteList|ErrorUnauthorized|http:InternalServerError {
-        return listNotes(noteStore, ctx, 'limit, offset);
+        return listMyNotes(noteStore, ctx, 'limit, offset);
     }
 
     # Every note from every member, newest first
@@ -22,8 +22,8 @@ service http:InterceptableService / on ep0 {
     # + return - returns can be any of following types 
     # NoteList (A page of all notes, each with its author)
     # ErrorUnauthorized (Not signed in or not permitted)
-    resource function get notes(int 'limit = 20, int offset = 0) returns NoteList|ErrorUnauthorized|http:NotImplemented {
-        return http:NOT_IMPLEMENTED;
+    resource function get notes(int 'limit = 20, int offset = 0) returns NoteList|ErrorUnauthorized|http:InternalServerError {
+        return listNotes(noteStore, 'limit, offset);
     }
 
     # Save a new note as the caller

@@ -9,13 +9,13 @@ import {
   UserMenu,
   Divider,
 } from "@wso2/oxygen-ui";
-import { LogOut, Notebook, User as UserIcon } from "@wso2/oxygen-ui-icons-react";
+import { LogOut, Notebook, User as UserIcon, Users } from "@wso2/oxygen-ui-icons-react";
 import { Can, useAuthz, useHeldRoles } from "../authz/gates";
 import { currentUser, signOut } from "../authz/session";
 import { APP_NAME } from "../appName";
 
 // The rail: one entry per screen the app builds, each wrapped in <Can> on the
-// operation that screen loads. F2 adds "All notes" here.
+// operation that screen loads.
 export default function AppLayout(): JSX.Element {
   const location = useLocation();
   const navigate = useNavigate();
@@ -31,7 +31,9 @@ export default function AppLayout(): JSX.Element {
     ? "account"
     : location.pathname.startsWith("/my-notes")
       ? "my-notes"
-      : "";
+      : location.pathname.startsWith("/all-notes")
+        ? "all-notes"
+        : "";
 
   return (
     <AppShell initialCollapsed={false} collapseOnSelectOnMobile={true}>
@@ -73,6 +75,14 @@ export default function AppLayout(): JSX.Element {
                     <Notebook />
                   </Sidebar.ItemIcon>
                   <Sidebar.ItemLabel>My notes</Sidebar.ItemLabel>
+                </Sidebar.Item>
+              </Can>
+              <Can op="GET /notes">
+                <Sidebar.Item id="all-notes" link={<NavigateLink to="/all-notes" />}>
+                  <Sidebar.ItemIcon>
+                    <Users />
+                  </Sidebar.ItemIcon>
+                  <Sidebar.ItemLabel>All notes</Sidebar.ItemLabel>
                 </Sidebar.Item>
               </Can>
               <Sidebar.Item id="account" link={<NavigateLink to="/account" />}>

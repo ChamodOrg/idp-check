@@ -15,14 +15,15 @@ import { signIn } from "./authz/session";
 import AppLayout from "./layouts/AppLayout";
 import { CallbackPage } from "./pages/Callback";
 import { MyNotesPage } from "./pages/MyNotes";
+import { AllNotesPage } from "./pages/AllNotes";
 import { AccountPage } from "./pages/Account";
 import { SignedOutPage } from "./pages/SignedOut";
 import { APP_NAME } from "./appName";
 
 /** YOUR pages, keyed by the screen keys src/authz/screens.ts declares. */
-// F2 adds the "all-notes" page here.
 const PAGE_BY_KEY: Record<string, ReactElement> = {
   "my-notes": <MyNotesPage />,
+  "all-notes": <AllNotesPage />,
   account: <AccountPage />,
   "signed-out": <SignedOutPage />,
 };

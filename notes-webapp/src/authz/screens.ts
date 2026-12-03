@@ -79,8 +79,8 @@ export interface ScreenRoute {
  * screen drawn on a bare `<Screen>` root is `public: true`.
  */
 export const SCREEN_ROUTES: readonly ScreenRoute[] = [
-  // F2 adds "All notes" (loads "GET /notes") here, in rail order, with its page in App.tsx.
   { key: "my-notes", label: "My notes", path: "/my-notes", loads: "GET /me/notes" },
+  { key: "all-notes", label: "All notes", path: "/all-notes", loads: "GET /notes" },
   { key: "account", label: "Account", path: "/account", loads: null },
   { key: "signed-out", label: "Signed out", path: "/signed-out", loads: null, public: true },
 ];

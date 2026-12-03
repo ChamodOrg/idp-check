@@ -19,6 +19,7 @@ function dbPortNumber() returns int {
 public type NoteStore object {
     function insertNote(string body, string authorId, string authorName) returns Note|error;
     function listByAuthor(string authorId, int 'limit, int offset) returns [Note[], int]|error;
+    function listAll(int 'limit, int offset) returns [Note[], int]|error;
 };
 
 type NoteRow record {|
@@ -76,6 +77,16 @@ class PgNoteStore {
             select row;
         return [notes, total];
     }
+
+    function listAll(int 'limit, int offset) returns [Note[], int]|error {
+        int total = check self.db->queryRow(`SELECT COUNT(*) FROM notes`);
+        sql:ParameterizedQuery listQuery = `SELECT id, body, author_id, author_name, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at
+            FROM notes ORDER BY created_at DESC, id DESC LIMIT ${'limit} OFFSET ${offset}`;
+        stream<NoteRow, sql:Error?> rows = self.db->query(listQuery);
+        Note[] notes = check from NoteRow row in rows
+            select row;
+        return [notes, total];
+    }
 }
 
 // Connects on first use, so the process (and its tests) start without a database.
@@ -103,5 +114,10 @@ class LazyNoteStore {
     function listByAuthor(string authorId, int 'limit, int offset) returns [Note[], int]|error {
         NoteStore store = check self.delegate();
         return store.listByAuthor(authorId, 'limit, offset);
+    }
+
+    function listAll(int 'limit, int offset) returns [Note[], int]|error {
+        NoteStore store = check self.delegate();
+        return store.listAll('limit, offset);
     }
 }

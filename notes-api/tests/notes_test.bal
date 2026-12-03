@@ -42,6 +42,12 @@ class MemoryStore {
         Note[] page = offset >= mine.length() ? [] : mine.slice(offset, end);
         return [page, mine.length()];
     }
+
+    function listAll(int 'limit, int offset) returns [Note[], int]|error {
+        int end = int:min(offset + 'limit, self.notes.length());
+        Note[] page = offset >= self.notes.length() ? [] : self.notes.slice(offset, end);
+        return [page, self.notes.length()];
+    }
 }
 
 final MemoryStore memory = new;
@@ -53,7 +59,12 @@ service http:InterceptableService /api on testEp {
 
     resource function get me/notes(http:RequestContext ctx, int 'limit = 20, int offset = 0)
             returns NoteList|ErrorUnauthorized|http:InternalServerError {
-        return listNotes(memory, ctx, 'limit, offset);
+        return listMyNotes(memory, ctx, 'limit, offset);
+    }
+
+    resource function get notes(int 'limit = 20, int offset = 0)
+            returns NoteList|http:InternalServerError {
+        return listNotes(memory, 'limit, offset);
     }
 
     resource function post me/notes(http:RequestContext ctx, @http:Payload NoteInput payload)
@@ -152,4 +163,33 @@ function emptyBodyIs400WithErrorSchema() returns error? {
         Error err = check (check res.getJsonPayload()).fromJsonWithType();
         test:assertEquals(err.code, 400);
     }
+}
+
+@test:Config {dependsOn: [validAssertionCreatesAndListsOwn]}
+function adminListsAllNotesNewestFirst() returns error? {
+    string admin = check mint(KEY_PATH, "admin-id", "admin");
+    NoteList list = check api->get("/notes", {[TEST_HEADER]: admin});
+    test:assertEquals(list.count, memory.notes.length());
+    test:assertTrue(list.count >= 3);
+    test:assertEquals(list.data[0].body, "second");
+    boolean sawAlice = false;
+    boolean sawBob = false;
+    foreach Note n in list.data {
+        sawAlice = sawAlice || (n.authorId == "alice-id" && n.authorName == "alice");
+        sawBob = sawBob || (n.authorId == "bob-id" && n.authorName == "bob");
+    }
+    test:assertTrue(sawAlice && sawBob);
+    NoteList page = check api->get("/notes?limit=1&offset=1", {[TEST_HEADER]: admin});
+    test:assertEquals(page.data.length(), 1);
+    test:assertEquals(page?.next, "/notes?limit=1&offset=2");
+    test:assertEquals(page?.previous, "/notes?limit=1&offset=0");
+}
+
+@test:Config {}
+function noEditOrDeleteOnNotes() returns error? {
+    string admin = check mint(KEY_PATH, "admin-id", "admin");
+    http:Response del = check api->delete("/notes/n0", headers = {[TEST_HEADER]: admin});
+    test:assertEquals(del.statusCode, 404);
+    http:Response put = check api->put("/notes/n0", {body: "x"}, {[TEST_HEADER]: admin});
+    test:assertEquals(put.statusCode, 404);
 }
