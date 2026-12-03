@@ -1,0 +1,17 @@
+{
+  "name": "notes-webapp",
+  "type": "web-application",
+  "version": "0.1.0",
+  "language": "TypeScript",
+  "buildpack": "docker",
+  "appPath": "notes-webapp",
+  "entrypoint": "deployment/web-application",
+  "exposure": "internet",
+  "dependencies": [
+    { "kind": "component", "name": "notes-api", "description": "Creates notes and lists the caller's notes or, for an Admin, every note." },
+    { "kind": "platform-resource", "name": "user-auth", "resourceType": "idp-app" }
+  ],
+  "description": "The single React web app. Users sign in through SSO; Members write notes and read their own list, Admins read the list of every note. It holds no data of its own and has no admin tooling beyond the read-only list.",
+  "stories": ["F1.1", "F1.2", "F1.3", "F2.1", "F2.2"],
+  "skillsPinned": ["react-webapp", "oxygen-ui-design-system", "idp-authentication"]
+}

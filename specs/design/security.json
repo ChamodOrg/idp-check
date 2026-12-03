@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "permissions": [
+    {
+      "resource": "notes",
+      "component": "notes-api",
+      "description": "Team notes",
+      "actions": [
+        { "handle": "create", "description": "Save a new note as the caller" },
+        { "handle": "read", "description": "The caller's own notes" },
+        { "handle": "read-all", "description": "Every note from every member, with its author" }
+      ]
+    }
+  ],
+  "groups": [
+    { "name": "Notes Members", "description": "Team members who write and read their own notes" },
+    { "name": "Notes Admins", "description": "People who may read every member's notes" }
+  ],
+  "roles": [
+    {
+      "name": "Member",
+      "description": "Writes notes and reads their own. Never sees another member's notes and cannot edit or delete a note.",
+      "stories": ["F1.1", "F1.2", "F1.3"],
+      "grants": ["notes:create", "notes:read"],
+      "assignTo": ["Notes Members"]
+    },
+    {
+      "name": "Admin",
+      "description": "Reads every member's notes with their authors. Cannot create, edit or delete notes.",
+      "stories": ["F2.1", "F2.2"],
+      "grants": ["notes:read-all"],
+      "assignTo": ["Notes Admins"]
+    }
+  ],
+  "testUsers": [
+    { "username": "test-member", "roles": ["Member"] },
+    { "username": "test-member-2", "roles": ["Member"] },
+    { "username": "test-admin", "roles": ["Admin"] }
+  ]
+}

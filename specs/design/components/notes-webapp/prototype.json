@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 3,
+  "name": "Team Notes",
+  "entryScreen": "screen.my-notes",
+  "roles": [
+    { "id": "Member", "name": "Member" },
+    { "id": "Admin", "name": "Admin" }
+  ],
+  "states": [
+    { "id": "state.default", "name": "Default" },
+    { "id": "state.empty", "name": "No notes yet" },
+    { "id": "state.validation-error", "name": "Empty note refused" },
+    { "id": "state.failed", "name": "Notes failed to load" }
+  ],
+  "screens": [
+    { "id": "screen.my-notes", "name": "My notes", "roleIds": ["Member"] },
+    { "id": "screen.all-notes", "name": "All notes", "roleIds": ["Admin"] },
+    { "id": "screen.account", "name": "Account", "roleIds": ["Member", "Admin"] },
+    { "id": "screen.signed-out", "name": "Signed out", "roleIds": ["Member", "Admin"] }
+  ],
+  "flows": [
+    { "id": "flow.write-note", "name": "Write a note", "roleId": "Member", "screenIds": ["screen.my-notes"] },
+    { "id": "flow.read-own-notes", "name": "Read my own notes", "roleId": "Member", "screenIds": ["screen.my-notes"] },
+    { "id": "flow.review-all-notes", "name": "Review every member's notes", "roleId": "Admin", "screenIds": ["screen.all-notes"] }
+  ]
+}

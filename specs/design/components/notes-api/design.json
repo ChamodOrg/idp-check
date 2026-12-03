@@ -1,0 +1,17 @@
+{
+  "name": "notes-api",
+  "type": "service",
+  "version": "0.1.0",
+  "language": "Ballerina",
+  "buildpack": "docker",
+  "appPath": "notes-api",
+  "entrypoint": "deployment/service",
+  "exposure": "internet",
+  "dependencies": [
+    { "kind": "platform-resource", "name": "user-auth", "resourceType": "idp-app" },
+    { "kind": "platform-resource", "name": "notes-db", "resourceType": "postgres-cnpg", "description": "Stores notes with their author and creation time." }
+  ],
+  "description": "The single backend service. Stores notes in its own Postgres database, lets a Member create a note and list their own notes, and lets an Admin list every note with its author. Resolves the caller from the gateway assertion only. It does not edit or delete notes, issue tokens, or serve any UI.",
+  "stories": ["F1.1", "F1.2", "F1.3", "F2.1", "F2.2"],
+  "skillsPinned": ["openapi-conventions", "ballerina", "idp-authentication", "api-management"]
+}
