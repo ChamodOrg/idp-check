@@ -11,7 +11,7 @@ A small web app where team members sign in and write notes, backed by a service 
 ## Actors
 
 - Member: signs in, creates notes and reads their own notes.
-- Admin: signs in and can read every note from every member.
+- Admin: signs in and can read every note from every member. Admins only read; they do not create notes.
 
 ## Features
 
@@ -26,7 +26,5 @@ See [Product-wide](product-wide.md).
 
 - More than one web app or one service.
 - Editing, deleting or sharing notes. *assumed*
+- Admins creating notes.
 
-## Open Questions
-
-1. Should an admin also be able to create their own notes? (assumed yes)
