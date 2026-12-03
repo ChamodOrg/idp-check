@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 3,
+  "generatedAt": "2026-12-03T07:23:56.047Z",
+  "commit": "6caee145ecf4f04f4c8331aa26dcd1e5f7686050",
+  "baseUrl": "http://http-idp-check-not-development-default-32d2568b.openchoreoapis.localhost:19080/",
+  "isolation": "Notes cannot be deleted and the deployed DB persists, so no fresh container was possible. Given 'has no notes' was true at the time (test-member had 0 notes) and scenarios were ordered so it held (empty-note and other-member scenarios ran before Maya saved anything). Later scenarios assert on the specific notes they just saved and on relative order; the platform runs one validation at a time.",
+  "captureWindow": {
+    "first": "2026-12-03T07:21:02.986Z",
+    "last": "2026-12-03T07:23:52.777Z"
+  },
+  "scenarios": [
+    {
+      "feature": "F1 Notes",
+      "featureFile": "specs/validation/acceptance/F1-notes.feature",
+      "line": 6,
+      "rule": "A signed-in member can save a note made of plain text",
+      "scenario": "Saving a note",
+      "tags": [],
+      "outcome": "passed",
+      "steps": [
+        {
+          "text": "Maya the member has no notes",
+          "keyword": "Given",
+          "command": "agent-browser wait --text \"No notes yet\" --timeout 3000",
+          "exit": 0,
+          "observed": "empty state shown for test-member before saving"
+        },
+        {
+          "text": "Maya saves the note \"Move Thursday standup to 9:30\"",
+          "keyword": "When",
+          "command": "agent-browser find role button click --name \"Save note\" (UI; POST /api/me/notes 201)"
+        },
+        {
+          "text": "Maya's notes contain exactly one note with the text \"Move Thursday standup to 9:30\"",
+          "keyword": "Then",
+          "command": "agent-browser get count \"tbody tr\"",
+          "exit": 0,
+          "observed": "1 row: \"Move Thursday standup to 9:30\""
+        }
+      ]
+    },
+    {
+      "feature": "F1 Notes",
+      "featureFile": "specs/validation/acceptance/F1-notes.feature",
+      "line": 12,
+      "rule": "A signed-in member can save a note made of plain text",
+      "scenario": "An empty note is refused",
+      "tags": [
+        "@negative"
+      ],
+      "outcome": "passed",
+      "steps": [
+        {
+          "text": "Maya the member has no notes",
+          "keyword": "Given",
+          "command": "agent-browser get text @e15",
+          "exit": 0,
+          "observed": "0 — test-member's list heading showed 0 before acting"
+        },
+        {
+          "text": "Maya tries to save a note with no text",
+          "keyword": "When",
+          "command": "agent-browser click @e19"
+        },
+        {
+          "text": "Maya's notes still contain no notes",
+          "keyword": "Then",
+          "command": "agent-browser get text @e15",
+          "exit": 0,
+          "observed": "0 — no POST to /api left the page (browser required-field validation 'Please fill out this field.'); list still 0"
+        }
+      ]
+    },
+    {
+      "feature": "F1 Notes",
+      "featureFile": "specs/validation/acceptance/F1-notes.feature",
+      "line": 20,
+      "rule": "A member sees their own notes in one list, newest first, with full text",
+      "scenario": "Notes are listed newest first",
+      "tags": [],
+      "outcome": "passed",
+      "steps": [
+        {
+          "text": "Maya the member has saved \"Offsite ideas\" and then \"Vendor call follow-up\"",
+          "keyword": "Given",
+          "command": "agent-browser find role button click --name \"Save note\" (twice, in order)"
+        },
+        {
+          "text": "Maya opens her notes",
+          "keyword": "When",
+          "command": "agent-browser open <webapp>/my-notes"
+        },
+        {
+          "text": "\"Vendor call follow-up\" is listed above \"Offsite ideas\"",
+          "keyword": "Then",
+          "command": "agent-browser get text tbody",
+          "exit": 0,
+          "observed": "rows in order: Vendor call follow-up (7:22:17), Offsite ideas (7:22:13), Move Thursday standup to 9:30 (7:22:06)"
+        },
+        {
+          "text": "each note shows its full text",
+          "keyword": "Then",
+          "command": "agent-browser get text tbody",
+          "exit": 0,
+          "observed": "full strings 'Vendor call follow-up' and 'Offsite ideas' present untruncated"
+        }
+      ]
+    },
+    {
+      "feature": "F1 Notes",
+      "featureFile": "specs/validation/acceptance/F1-notes.feature",
+      "line": 30,
+      "rule": "A member never sees another member's notes",
+      "scenario": "Another member's note is not listed",
+      "tags": [
+        "@negative"
+      ],
+      "outcome": "passed",
+      "steps": [
+        {
+          "text": "Ravi the member has saved \"Quote arrives Monday\"",
+          "keyword": "Given",
+          "command": "agent-browser find role button click --name \"Save note\" (as test-member-2)",
+          "exit": 0,
+          "observed": "POST /api/me/notes 201; Ravi's list showed the note"
+        },
+        {
+          "text": "Maya the member has no notes",
+          "keyword": "Given",
+          "command": "agent-browser wait --text \"No notes yet\" --timeout 3000",
+          "exit": 0
+        },
+        {
+          "text": "Maya opens her notes",
+          "keyword": "When",
+          "command": "agent-browser open <webapp>/ (signed in as test-member, lands on /my-notes)"
+        },
+        {
+          "text": "Maya's notes contain no notes",
+          "keyword": "Then",
+          "command": "agent-browser wait --text \"No notes yet\" --timeout 3000",
+          "exit": 0,
+          "observed": "empty state shown; get text main contains 0 occurrences of \"Quote arrives Monday\""
+        }
+      ]
+    },
+    {
+      "feature": "F2 Admin note review",
+      "featureFile": "specs/validation/acceptance/F2-admin-note-review.feature",
+      "line": 6,
+      "rule": "An admin sees every member's notes in one list, newest first, with author and full text",
+      "scenario": "Notes from two members appear together",
+      "tags": [
+        "@story-F2.1"
+      ],
+      "outcome": "passed",
+      "steps": [
+        {
+          "text": "Maya the member has saved \"Offsite ideas\"",
+          "keyword": "Given",
+          "command": "agent-browser find role button click --name \"Save note\" (as test-member)"
+        },
+        {
+          "text": "Ravi the member has then saved \"Quote arrives Monday\"",
+          "keyword": "Given",
+          "command": "agent-browser find role button click --name \"Save note\" (as test-member-2, after Maya's note)"
+        },
+        {
+          "text": "Ana the admin opens all notes",
+          "keyword": "When",
+          "command": "agent-browser find role button click --name \"Sign In\" (as test-admin; lands on /all-notes)"
+        },
+        {
+          "text": "\"Quote arrives Monday\" by Ravi is listed above \"Offsite ideas\" by Maya",
+          "keyword": "Then",
+          "command": "agent-browser get text tbody",
+          "exit": 0,
+          "observed": "row1 Quote arrives Monday / test-member-2 7:23:11; row3 Offsite ideas / test-member 7:22:13 (row1 above row3)"
+        },
+        {
+          "text": "each note shows its full text",
+          "keyword": "Then",
+          "command": "agent-browser get text tbody",
+          "exit": 0,
+          "observed": "all 5 rows show complete note text with author and time, none truncated"
+        }
+      ]
+    },
+    {
+      "feature": "F2 Admin note review",
+      "featureFile": "specs/validation/acceptance/F2-admin-note-review.feature",
+      "line": 17,
+      "rule": "Only an admin can open the list of all notes",
+      "scenario": "A member cannot open all notes",
+      "tags": [
+        "@negative"
+      ],
+      "outcome": "passed",
+      "steps": [
+        {
+          "text": "Maya the member is signed in",
+          "keyword": "Given",
+          "command": "agent-browser get url",
+          "exit": 0,
+          "observed": "signed in as test-member (account menu shows test-member@test-users.invalid, Member); on /my-notes"
+        },
+        {
+          "text": "Maya tries to open the list of all notes",
+          "keyword": "When",
+          "command": "agent-browser open <webapp>/all-notes (no nav link for Member; direct URL). A direct API GET /api/notes with the member token returned 401 from the gateway, which is not counted as an app refusal"
+        },
+        {
+          "text": "no notes from other members are shown to Maya",
+          "keyword": "Then",
+          "command": "agent-browser get text main | grep -c \"Quote arrives Monday\"",
+          "exit": 0,
+          "observed": "0 — redirected to /forbidden: 'All notes needs the Admin role'; Ravi's note text appears nowhere"
+        }
+      ]
+    },
+    {
+      "feature": "F2 Admin note review",
+      "featureFile": "specs/validation/acceptance/F2-admin-note-review.feature",
+      "line": 26,
+      "rule": "An admin reads notes but cannot change them",
+      "scenario": "No way to edit or delete a note",
+      "tags": [
+        "@negative"
+      ],
+      "outcome": "passed",
+      "steps": [
+        {
+          "text": "Maya the member has saved \"Offsite ideas\"",
+          "keyword": "Given",
+          "command": "agent-browser get text tbody",
+          "exit": 0,
+          "observed": "Offsite ideas / test-member present"
+        },
+        {
+          "text": "Ana the admin opens all notes",
+          "keyword": "When",
+          "command": "agent-browser get url (test-admin on /all-notes)",
+          "exit": 0,
+          "observed": "/all-notes"
+        },
+        {
+          "text": "\"Offsite ideas\" can be read but not edited or deleted",
+          "keyword": "Then",
+          "command": "agent-browser get count \"tbody button, tbody a, tbody input\"",
+          "exit": 0,
+          "observed": "0 — the row is plain text cells; page buttons are only sidebar/theme/account; no edit or delete control. Absence-based check; no API edit/delete operation exists in the notes-api contract to attempt."
+        }
+      ]
+    }
+  ]
+}
